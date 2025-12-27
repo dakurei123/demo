@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Auth Check
+        const user = localStorage.getItem('user');
+        if (!user) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <header style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>🏥 Bệnh viện XXX</h1>
+            </div>
+            <button onclick="logout()" style="background: rgba(255,255,255,0.2); border: 1px solid white;">Đăng xuất
+                ➜</button>
+        </header>
+
+        <nav class="tabs">
+            <button id="tab-nguoidung" class="tab-btn" onclick="showTab('nguoidung')">Người dùng</button>
+            <button id="tab-thuoc" class="tab-btn" onclick="showTab('thuoc')">Thuốc</button>
+            <button id="tab-lichhen" class="tab-btn" onclick="showTab('lichhen')">Lịch hẹn</button>
+            <button id="tab-hosobenhan" class="tab-btn" onclick="showTab('hosobenhan')">Hồ sơ bệnh án</button>
+            <button id="tab-chitiethoadon" class="tab-btn" onclick="showTab('chitiethoadon')" style="display: none;">Chi
+                tiết hóa đơn</button>
+        </nav>
+
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" style="text-align: center; padding: 50px;">
+            <h2 style="font-size: 2.5em; color: #333; margin-bottom: 20px;">Hệ thống Bệnh viện XXX</h2>
+            <p style="font-size: 1.2em; color: #666; max-width: 600px; margin: 0 auto;">
+                Vui lòng chọn một mục từ menu phía trên để bắt đầu.
+            </p>
+            <div style="margin-top: 40px; display: flex; justify-content: center; gap: 20px;">
+                <div
+                    style="background: #f8f9fa; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); width: 200px;">
+                    <h3 style="margin-top: 0;">🏥 Bệnh nhân</h3>
+                    <p>Quản lý hồ sơ & lịch sử</p>
+                </div>
+                <div
+                    style="background: #f8f9fa; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); width: 200px;">
+                    <h3 style="margin-top: 0;">📅 Lịch hẹn</h3>
+                    <p>Lên lịch & theo dõi lịch khám</p>
+                </div>
+                <div id="welcome-thuoc"
+                    style="background: #f8f9fa; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); width: 200px;">
+                    <h3 style="margin-top: 0;">💊 Thuốc</h3>
+                    <p>Quản lý kho thuốc</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NguoiDung Tab -->
+        <div id="nguoidung" class="tab-content">
+            <h2>Người dùng</h2>
+            <div class="crud-section">
+                <div class="form-section" id="nguoidung-form-section" style="display: none;">
+                    <h3>Thêm/Sửa người dùng</h3>
+                    <button type="button" class="btn-close-form" onclick="toggleForm('nguoidung')">X</button>
+                    <form id="nguoidung-form">
+                        <input type="hidden" id="nguoidung-id">
+                        <input type="text" id="nguoidung-tendangnhap" placeholder="Tên đăng nhập" required>
+                        <input type="password" id="nguoidung-matkhau" placeholder="Mật khẩu">
+                        <input type="text" id="nguoidung-hoten" placeholder="Họ và tên" required>
+                        <select id="nguoidung-mavaitro" required onchange="togglePasswordRequired()">
+                            <option value="">Chọn vai trò</option>
+                            <option value="Quản trị viên">Quản trị viên</option>
+                            <option value="Lễ tân">Lễ tân</option>
+                            <option value="Bệnh nhân">Bệnh nhân</option>
+                            <option value="Bác sĩ">Bác sĩ</option>
+                        </select>
+                        <button type="submit">Lưu</button>
+                        <button type="button" onclick="resetForm('nguoidung')">Đặt lại</button>
+                    </form>
+                </div>
+                <div class="list-section">
+                    <div class="list-header">
+                        <h3>Danh sách người dùng</h3>
+                        <button class="btn-add" onclick="toggleForm('nguoidung')">+ Thêm người dùng mới</button>
+                    </div>
+                    <input type="text" id="nguoidung-filter" class="filter-input"
+                        placeholder="🔍 Tìm kiếm theo tên đăng nhập, họ tên hoặc vai trò..."
+                        oninput="filterList('nguoidung')">
+                    <div id="nguoidung-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thuoc Tab -->
+        <div id="thuoc" class="tab-content">
+            <h2>Quản lý thuốc</h2>
+            <div class="crud-section">
+                <div class="form-section" id="thuoc-form-section" style="display: none;">
+                    <h3>Thêm/Sửa thuốc</h3>
+                    <button type="button" class="btn-close-form" onclick="toggleForm('thuoc')">X</button>
+                    <form id="thuoc-form">
+                        <input type="hidden" id="thuoc-id">
+                        <input type="text" id="thuoc-tenthuoc" placeholder="Tên thuốc" required>
+                        <input type="text" id="thuoc-donvitinh" placeholder="Đơn vị tính">
+                        <input type="number" id="thuoc-giahientai" step="100" placeholder="Giá hiện tại">
+                        <input type="number" id="thuoc-soluongkho" placeholder="Số lượng tồn kho">
+                        <button type="submit">Lưu</button>
+                        <button type="button" onclick="resetForm('thuoc')">Đặt lại</button>
+                    </form>
+                </div>
+                <div class="list-section">
+                    <div class="list-header">
+                        <h3>Danh sách thuốc</h3>
+                        <button class="btn-add" onclick="toggleForm('thuoc')">+ Thêm thuốc mới</button>
+                    </div>
+                    <input type="text" id="thuoc-filter" class="filter-input"
+                        placeholder="🔍 Tìm kiếm theo tên, đơn vị hoặc giá..." oninput="filterList('thuoc')">
+                    <div id="thuoc-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LichHen Tab -->
+        <div id="lichhen" class="tab-content">
+            <h2>Lịch hẹn</h2>
+            <div class="crud-section">
+                <div class="form-section" id="lichhen-form-section" style="display: none;">
+                    <h3>Thêm/Sửa lịch hẹn</h3>
+                    <button type="button" class="btn-close-form" onclick="toggleForm('lichhen')">X</button>
+                    <form id="lichhen-form">
+                        <input type="hidden" id="lichhen-id">
+                        <div class="searchable-select">
+                            <input type="text" id="lichhen-mabenhnhan-search"
+                                placeholder="Tìm kiếm bệnh nhân (ID, Tên, Tên đăng nhập)..." autocomplete="off">
+                            <select id="lichhen-mabenhnhan" size="5" style="display:none;">
+                                <option value="">Chọn bệnh nhân</option>
+                            </select>
+                        </div>
+                        <div class="searchable-select">
+                            <input type="text" id="lichhen-mabacsi-search"
+                                placeholder="Tìm kiếm bác sĩ (ID, Tên, Tên đăng nhập)..." autocomplete="off">
+                            <select id="lichhen-mabacsi" size="5" style="display:none;">
+                                <option value="">Chọn bác sĩ</option>
+                            </select>
+                        </div>
+                        <input type="datetime-local" id="lichhen-ngayhen" required>
+                        <textarea id="lichhen-lydo" placeholder="Lý do khám"></textarea>
+                        <select id="lichhen-trangthai" disabled>
+                            <option value="Chờ khám">Chờ khám</option>
+                            <option value="Đã khám">Đã khám</option>
+                            <option value="Hủy">Hủy</option>
+                        </select>
+                        <button type="submit">Lưu</button>
+                        <button type="button" onclick="resetForm('lichhen')">Đặt lại</button>
+                    </form>
+                </div>
+                <div class="list-section">
+                    <div class="list-header">
+                        <h3>Danh sách lịch hẹn</h3>
+                        <button class="btn-add" onclick="toggleForm('lichhen')">+ Thêm lịch hẹn mới</button>
+                    </div>
+                    <input type="text" id="lichhen-filter" class="filter-input"
+                        placeholder="🔍 Tìm kiếm theo bệnh nhân, bác sĩ, lý do hoặc trạng thái..."
+                        oninput="filterList('lichhen')">
+                    <div id="lichhen-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HoSoBenhAn Tab -->
+        <div id="hosobenhan" class="tab-content">
+            <h2>Hồ sơ bệnh án</h2>
+            <div class="crud-section">
+                <div class="form-section" id="hosobenhan-form-section" style="display: none;">
+                    <h3>Thêm/Sửa hồ sơ bệnh án</h3>
+                    <button type="button" class="btn-close-form" onclick="toggleForm('hosobenhan')">X</button>
+                    <form id="hosobenhan-form">
+                        <input type="hidden" id="hosobenhan-id">
+                        <div class="searchable-select">
+                            <input type="text" id="hosobenhan-mabenhnhan-search"
+                                placeholder="Tìm kiếm bệnh nhân (ID, Tên, Tên đăng nhập)..." autocomplete="off">
+                            <select id="hosobenhan-mabenhnhan" size="5" style="display:none;">
+                                <option value="">Chọn bệnh nhân</option>
+                            </select>
+                        </div>
+                        <div class="searchable-select">
+                            <input type="text" id="hosobenhan-mabacsi-search"
+                                placeholder="Tìm kiếm bác sĩ (ID, Tên, Tên đăng nhập)..." autocomplete="off">
+                            <select id="hosobenhan-mabacsi" size="5" style="display:none;">
+                                <option value="">Chọn bác sĩ</option>
+                            </select>
+                        </div>
+                        <textarea id="hosobenhan-chuandoan" placeholder="Chẩn đoán"></textarea>
+                        <textarea id="hosobenhan-huongdieutri" placeholder="Hướng điều trị"></textarea>
+                        <input type="number" id="hosobenhan-tongtien" step="0.01" placeholder="Tổng tiền" value="0"
+                            readonly>
+                        <select id="hosobenhan-trangthai">
+                            <option value="Chưa thanh toán">Chưa thanh toán</option>
+                            <option value="Đã thanh toán">Đã thanh toán</option>
+                        </select>
+                        <button type="submit">Lưu</button>
+                        <button type="button" onclick="resetForm('hosobenhan')">Đặt lại</button>
+                    </form>
+                </div>
+                <div class="list-section">
+                    <div class="list-header">
+                        <h3>Danh sách hồ sơ bệnh án</h3>
+                        <button id="add-btn-hosobenhan" class="btn-add" onclick="toggleForm('hosobenhan')">+ Thêm hồ sơ
+                            bệnh án mới</button>
+                    </div>
+                    <input type="text" id="hosobenhan-filter" class="filter-input"
+                        placeholder="🔍 Tìm kiếm theo bệnh nhân, bác sĩ, chẩn đoán hoặc trạng thái..."
+                        oninput="filterList('hosobenhan')">
+                    <div id="hosobenhan-list"></div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- ChiTietHoaDon Tab -->
+        <div id="chitiethoadon" class="tab-content">
+            <h2>Chi tiết bệnh án & thanh toán</h2>
+
+            <!-- Context Section (Hidden by default) -->
+            <div id="medical-record-context"
+                style="display: none; background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 5px solid #2196F3;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3 style="margin-top: 0; color: #1565C0;">Hồ sơ bệnh án #<span id="context-maBenhAn"></span>
+                        </h3>
+                        <p><strong>Bệnh nhân:</strong> <span id="context-benhNhan"></span></p>
+                        <p><strong>Bác sĩ:</strong> <span id="context-bacSi"></span></p>
+                        <p><strong>Chẩn đoán:</strong> <span id="context-chuanDoan"></span></p>
+                        <p><strong>Hướng điều trị:</strong> <span id="context-huongDieuTri"></span></p>
+                        <p><strong>Tổng tiền:</strong> <span id="context-tongTien"></span></p>
+                        <p><strong>Trạng thái thanh toán:</strong> <span id="context-trangThai"></span></p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="btn-thanh-toan" onclick="processPayment()"
+                            style="display: none; background: #4CAF50; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                            💳 Thanh toán
+                        </button>
+                        <button onclick="clearMedicalRecordContext()"
+                            style="background: #607d8b; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+                            ← Quay lại danh sách
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="crud-section">
+                <div class="form-section" id="chitiethoadon-form-section" style="display: none;">
+                    <h3>Thêm/Sửa chi tiết hóa đơn</h3>
+                    <button type="button" class="btn-close-form" onclick="toggleForm('chitiethoadon')">X</button>
+                    <form id="chitiethoadon-form">
+                        <input type="hidden" id="chitiethoadon-id">
+                        <input type="number" id="chitiethoadon-mabenhan" placeholder="ID Hồ sơ bệnh án">
+                        <div class="searchable-select">
+                            <input type="text" id="chitiethoadon-mathuoc-search"
+                                placeholder="Tìm kiếm thuốc (ID, Tên)..." autocomplete="off">
+                            <select id="chitiethoadon-mathuoc" size="5" style="display:none;">
+                                <option value="">Chọn thuốc</option>
+                            </select>
+                        </div>
+                        <input type="number" id="chitiethoadon-soluong" placeholder="Số lượng" required min="1">
+                        <input type="number" id="chitiethoadon-giaban" step="0.01" placeholder="Đơn giá" readonly>
+                        <input type="number" id="chitiethoadon-thanhtien" step="0.01"
+                            placeholder="Thành tiền (Tự động tính)" readonly>
+                        <input type="text" id="chitiethoadon-lieudung" placeholder="Hướng dẫn liều dùng">
+                        <button type="submit">Lưu</button>
+                        <button type="button" onclick="resetForm('chitiethoadon')">Đặt lại</button>
+                    </form>
+                </div>
+                <div class="list-section">
+                    <div class="list-header">
+                        <h3>Danh sách dịch vụ & thuốc</h3>
+                        <button id="add-btn-chitiethoadon" class="btn-add" onclick="toggleForm('chitiethoadon')">+ Thêm
+                            dịch vụ & thuốc mới</button>
+                    </div>
+                    <div id="chitiethoadon-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
